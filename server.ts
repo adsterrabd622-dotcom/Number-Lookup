@@ -14,6 +14,10 @@ async function startServer() {
   const PORT = 3000;
 
   app.use(express.json());
+  
+  app.get("/health", (req, res) => {
+    res.json({ status: "ok", mode: process.env.NODE_ENV || "development" });
+  });
 
   // API Route for Number Lookup
   app.get("/api/lookup", async (req, res) => {
@@ -40,6 +44,7 @@ async function startServer() {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
+      root: process.cwd(),
     });
     app.use(vite.middlewares);
   } else {
@@ -51,7 +56,9 @@ async function startServer() {
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+    console.log(`[SERVER] Number Lookup Engine v2.0 started successfully`);
+    console.log(`[SERVER] Listening on http://0.0.0.0:${PORT}`);
+    console.log(`[SERVER] Mode: ${process.env.NODE_ENV || 'development'}`);
   });
 }
 

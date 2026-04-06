@@ -446,17 +446,30 @@ export default function App() {
               ))}
             </div>
             
-            <div className="text-center space-y-4">
-              <p className="text-zinc-600 text-xs font-bold tracking-widest uppercase">© 2026 LookupNow Engine • Global Security Protocol</p>
-              <div className="flex flex-col items-center gap-1">
-                <span className="text-zinc-700 text-[10px] font-black uppercase tracking-[0.2em]">Architected & Engineered by</span>
+            <div className="text-center space-y-6">
+              <p className="text-zinc-600 text-[10px] font-bold tracking-[0.3em] uppercase opacity-50">© 2026 LookupNow Engine • Global Security Protocol</p>
+              
+              <div className="flex flex-col items-center gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-[1px] w-12 bg-zinc-900" />
+                  <span className="text-zinc-700 text-[9px] font-black uppercase tracking-[0.5em]">System Architect</span>
+                  <div className="h-[1px] w-12 bg-zinc-900" />
+                </div>
+                
                 <motion.div 
-                  whileHover={{ scale: 1.05 }}
-                  className="px-6 py-3 bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl group cursor-pointer"
+                  whileHover={{ scale: 1.02, y: -2 }}
+                  className="relative group cursor-pointer"
                 >
-                  <span className="text-xl md:text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-indigo-400 group-hover:from-white group-hover:to-white transition-all duration-500">
-                    Shakib Hossain Show
-                  </span>
+                  <div className="absolute -inset-4 bg-indigo-500/10 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-all duration-700" />
+                  <div className="relative px-10 py-5 bg-black/40 border border-zinc-800/50 rounded-2xl backdrop-blur-md overflow-hidden group-hover:border-indigo-500/50 transition-colors duration-500">
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-indigo-500/5 to-transparent -translate-x-full group-hover:animate-[shimmer_2s_infinite]" />
+                    <span className="relative flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-zinc-500 uppercase">
+                      Developed By 
+                      <span className="text-lg md:text-xl font-black text-white tracking-tighter group-hover:text-indigo-400 transition-colors duration-500">
+                        SAKIB HOSSAIN
+                      </span>
+                    </span>
+                  </div>
                 </motion.div>
               </div>
             </div>
