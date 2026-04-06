@@ -14,28 +14,34 @@ async function startServer() {
   const PORT = 3000;
 
   app.use(express.json());
-  
-  app.get("/health", (req, res) => {
-    res.json({ status: "ok", mode: process.env.NODE_ENV || "development" });
-  });
 
   // API Route for Number Lookup
   app.get("/api/lookup", async (req, res) => {
     const { number } = req.query;
-    const apiKey = process.env.LOOKUP_API_KEY || "pk_live_c9570e287b914677c17059449bb54ac213eaca52";
+    const apiKey = process.env.LOOKUP_API_KEY;
 
     if (!number) {
-      return res.status(400).json({ error: "Number is required" });
+      return res.status(400).json({ status: "error", message: "Phone number is required." });
+    }
+
+    if (!apiKey) {
+      console.error("LOOKUP_API_KEY is not set in environment variables.");
+      return res.status(500).json({ status: "error", message: "Server configuration error. API Key missing." });
     }
 
     try {
       const apiUrl = `https://api.lookupnow.top/api/v1/query.php?key=${apiKey}&number=${number}`;
       const response = await fetch(apiUrl);
+      
+      if (!response.ok) {
+        throw new Error(`External API responded with status: ${response.status}`);
+      }
+      
       const data = await response.json();
       res.json(data);
     } catch (error) {
-      console.error("Lookup error:", error);
-      res.status(500).json({ error: "Failed to lookup number" });
+      console.error("Lookup API Error:", error);
+      res.status(500).json({ status: "error", message: "Failed to fetch data from intelligence node." });
     }
   });
 
@@ -44,7 +50,6 @@ async function startServer() {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
-      root: process.cwd(),
     });
     app.use(vite.middlewares);
   } else {
@@ -56,9 +61,7 @@ async function startServer() {
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`[SERVER] Number Lookup Engine v2.0 started successfully`);
-    console.log(`[SERVER] Listening on http://0.0.0.0:${PORT}`);
-    console.log(`[SERVER] Mode: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`Server running on http://localhost:${PORT}`);
   });
 }
 

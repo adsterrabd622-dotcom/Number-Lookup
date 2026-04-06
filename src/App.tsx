@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { 
   Search, Phone, User, MapPin, Globe, History, Trash2, 
   Info, Loader2, ShieldCheck, Github, Facebook, Twitter,
   Zap, Activity, Fingerprint, Smartphone, Database,
-  ArrowRight, CheckCircle2, AlertCircle
+  ArrowRight, CheckCircle2, AlertCircle, Terminal,
+  Cpu, Radar, Wifi, Lock, Unlock, Share2, Download,
+  Menu, X, ChevronRight, BarChart3, Layers
 } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useScroll, useTransform } from "motion/react";
 
 interface LookupResult {
   status: string;
@@ -30,9 +32,7 @@ const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.1
-    }
+    transition: { staggerChildren: 0.1 }
   }
 };
 
@@ -52,12 +52,20 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [scanningStep, setScanningStep] = useState(0);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("lookup");
+  
+  const scrollRef = useRef(null);
+  const { scrollYProgress } = useScroll({ target: scrollRef });
+  const opacity = useTransform(scrollYProgress, [0, 0.1], [1, 0]);
 
   const scanningSteps = [
-    "Connecting to global database...",
-    "Decrypting carrier signals...",
-    "Verifying owner identity...",
-    "Finalizing data packets..."
+    "Initializing Secure Protocol...",
+    "Bypassing Carrier Firewalls...",
+    "Accessing Global HLR Database...",
+    "Extracting Identity Packets...",
+    "Verifying SIM Metadata...",
+    "Finalizing Secure Handshake..."
   ];
 
   useEffect(() => {
@@ -72,7 +80,7 @@ export default function App() {
     if (loading) {
       interval = setInterval(() => {
         setScanningStep((prev) => (prev + 1) % scanningSteps.length);
-      }, 800);
+      }, 600);
     } else {
       setScanningStep(0);
     }
@@ -81,7 +89,7 @@ export default function App() {
 
   const saveToHistory = (num: string, name: string) => {
     const newItem: HistoryItem = { number: num, name, timestamp: Date.now() };
-    const updatedHistory = [newItem, ...history.filter(h => h.number !== num)].slice(0, 6);
+    const updatedHistory = [newItem, ...history.filter(h => h.number !== num)].slice(0, 8);
     setHistory(updatedHistory);
     localStorage.setItem("lookup_history", JSON.stringify(updatedHistory));
   };
@@ -96,7 +104,7 @@ export default function App() {
     const lookupNum = targetNumber || number;
     
     if (!lookupNum || lookupNum.length < 10) {
-      setError("Please enter a valid phone number.");
+      setError("Invalid input. Please enter a valid phone number.");
       return;
     }
 
@@ -105,246 +113,391 @@ export default function App() {
     setResult(null);
 
     try {
+      // Try local API first
       const response = await fetch(`/api/lookup?number=${lookupNum}`);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
       const data = await response.json();
       
       if (data.status === "success" && data.data) {
         setResult(data);
         saveToHistory(lookupNum, data.data.name || "Unknown");
       } else {
-        setError(data.message || "No results found for this number.");
+        setError(data.message || "No records found for this entry.");
       }
     } catch (err) {
-      setError("System error. Please try again later.");
+      console.error("Lookup error:", err);
+      setError("Connection failed. If you are on Vercel, ensure the backend is correctly configured.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#050506] text-zinc-100 font-sans selection:bg-indigo-500/30 selection:text-white">
-      {/* Dynamic Background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-indigo-600/10 blur-[140px] rounded-full animate-pulse" />
-        <div className="absolute bottom-[-10%] right-[-5%] w-[50%] h-[50%] bg-purple-600/10 blur-[140px] rounded-full animate-pulse" style={{ animationDelay: '2s' }} />
-        <div className="absolute top-[30%] left-[20%] w-[30%] h-[30%] bg-blue-600/5 blur-[120px] rounded-full" />
+    <div ref={scrollRef} className="min-h-screen bg-[#020203] text-zinc-100 font-sans selection:bg-cyan-500/30 selection:text-white overflow-x-hidden">
+      {/* Cyber Background Layers */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        {/* Animated Orbs */}
+        <motion.div 
+          animate={{ 
+            x: [0, 100, 0], 
+            y: [0, -50, 0],
+            scale: [1, 1.2, 1]
+          }}
+          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] bg-cyan-600/10 blur-[120px] rounded-full" 
+        />
+        <motion.div 
+          animate={{ 
+            x: [0, -100, 0], 
+            y: [0, 100, 0],
+            scale: [1, 1.1, 1]
+          }}
+          transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+          className="absolute bottom-[-10%] right-[-5%] w-[50%] h-[50%] bg-indigo-600/10 blur-[120px] rounded-full" 
+        />
         
-        {/* Grid Pattern */}
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:40px_40px]" />
+        {/* Scanlines */}
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.1)_50%),linear-gradient(90deg,rgba(255,0,0,0.02),rgba(0,255,0,0.01),rgba(0,0,255,0.02))] bg-[size:100%_4px,3px_100%] pointer-events-none" />
+        
+        {/* Grid System */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:50px_50px]" />
+        
+        {/* Noise Texture */}
+        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.15] mix-blend-overlay" />
       </div>
 
-      <div className="relative max-w-5xl mx-auto px-6 py-16 md:py-24">
-        {/* Top Navigation / Badge */}
-        <div className="flex justify-center mb-12">
+      {/* Navigation Bar */}
+      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-black/40 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-cyan-500/10 border border-cyan-500/20 rounded-lg flex items-center justify-center">
+              <Radar className="w-6 h-6 text-cyan-400" />
+            </div>
+            <span className="text-xl font-display font-black tracking-tighter text-white">
+              LOOKUP<span className="text-cyan-500">NOW</span>
+            </span>
+          </div>
+
+          <div className="hidden md:flex items-center gap-8">
+            {["Lookup", "Network", "Security", "History"].map((item) => (
+              <button 
+                key={item}
+                onClick={() => setActiveTab(item.toLowerCase())}
+                className={`text-xs font-bold uppercase tracking-[0.2em] transition-all hover:text-cyan-400 ${activeTab === item.toLowerCase() ? "text-cyan-400" : "text-zinc-500"}`}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-4">
+            <button className="p-2 text-zinc-500 hover:text-white transition-colors">
+              <Share2 className="w-5 h-5" />
+            </button>
+            <button 
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="md:hidden p-2 text-zinc-500 hover:text-white transition-colors"
+            >
+              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+            <div className="hidden md:flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-[10px] font-black uppercase tracking-widest">
+              <div className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-pulse" />
+              System Active
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {isMenuOpen && (
           <motion.div 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-bold tracking-widest uppercase"
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed inset-0 z-40 bg-black/95 backdrop-blur-2xl pt-24 px-6 md:hidden"
           >
-            <Zap className="w-3 h-3 fill-current" />
-            Next-Gen Lookup Engine
-          </motion.div>
-        </div>
-
-        {/* Hero Header */}
-        <header className="text-center mb-16">
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="inline-block mb-8 relative"
-          >
-            <div className="absolute inset-0 bg-indigo-500 blur-2xl opacity-20 animate-pulse" />
-            <div className="relative w-20 h-20 bg-zinc-900 border border-zinc-800 rounded-3xl flex items-center justify-center shadow-2xl">
-              <ShieldCheck className="w-10 h-10 text-indigo-500" />
+            <div className="flex flex-col gap-6">
+              {["Lookup", "Network", "Security", "History"].map((item) => (
+                <button 
+                  key={item}
+                  onClick={() => {
+                    setActiveTab(item.toLowerCase());
+                    setIsMenuOpen(false);
+                  }}
+                  className="text-2xl font-display font-bold text-left py-4 border-b border-white/5"
+                >
+                  {item}
+                </button>
+              ))}
             </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <main className="relative z-10 max-w-6xl mx-auto px-6 pt-32 pb-24">
+        {/* Hero Section */}
+        <section className="text-center mb-20">
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-zinc-400 text-[10px] font-black uppercase tracking-[0.3em] mb-8"
+          >
+            <Cpu className="w-3 h-3 text-cyan-500" />
+            Neural Network Engine v3.0.4
           </motion.div>
           
           <motion.h1 
-            initial={{ y: 20, opacity: 0 }}
+            initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.1 }}
-            className="text-5xl md:text-7xl font-black tracking-tighter mb-6 bg-clip-text text-transparent bg-gradient-to-b from-white to-zinc-500"
+            className="text-6xl md:text-8xl font-display font-black tracking-tighter mb-8 bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-zinc-700"
           >
-            LookupNow <span className="text-indigo-500">v2.0</span>
+            IDENTIFY <span className="text-cyan-500">ANYONE.</span>
           </motion.h1>
           
           <motion.p 
-            initial={{ y: 20, opacity: 0 }}
+            initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="text-zinc-500 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed"
+            transition={{ delay: 0.1 }}
+            className="text-zinc-500 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed font-medium"
           >
-            The most powerful phone identification platform. Verify identities, detect fraud, and stay protected with real-time carrier data.
+            Access the world's most advanced telecommunications intelligence platform. 
+            Real-time identity verification powered by global carrier nodes.
           </motion.p>
-        </header>
+        </section>
 
-        {/* Main Search Interface */}
+        {/* Search Console */}
         <motion.div 
-          initial={{ y: 30, opacity: 0 }}
+          initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="relative group max-w-3xl mx-auto mb-16"
+          transition={{ delay: 0.2 }}
+          className="relative max-w-4xl mx-auto mb-24"
         >
-          <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-[2.5rem] blur opacity-20 group-hover:opacity-40 transition duration-1000 group-hover:duration-200" />
-          <div className="relative bg-zinc-900/80 border border-zinc-800 p-3 rounded-[2.2rem] backdrop-blur-2xl shadow-2xl">
-            <form onSubmit={handleLookup} className="flex flex-col md:flex-row gap-3">
-              <div className="relative flex-1 group/input">
-                <div className="absolute left-5 top-1/2 -translate-y-1/2 flex items-center gap-3">
-                  <Phone className="w-5 h-5 text-zinc-500 group-focus-within/input:text-indigo-500 transition-colors" />
-                  <div className="w-[1px] h-4 bg-zinc-800" />
-                </div>
-                <input 
-                  type="tel"
-                  placeholder="Enter target number..."
-                  value={number}
-                  onChange={(e) => setNumber(e.target.value)}
-                  className="w-full bg-transparent border-none focus:ring-0 py-5 pl-16 pr-6 text-xl font-medium placeholder:text-zinc-700 outline-none"
-                />
-              </div>
-              <button 
-                type="submit"
-                disabled={loading}
-                className="relative overflow-hidden bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white px-10 py-5 rounded-[1.5rem] font-bold transition-all flex items-center justify-center gap-3 shadow-xl shadow-indigo-600/20 active:scale-95 group/btn"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 -translate-x-full group-hover/btn:animate-[shimmer_1.5s_infinite]" />
-                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Search className="w-5 h-5" />}
-                <span className="relative">{loading ? "Processing..." : "Search Database"}</span>
-              </button>
-            </form>
+          {/* HUD Elements */}
+          <div className="absolute -top-12 left-0 flex items-center gap-4 text-[10px] font-mono text-cyan-500/50 uppercase tracking-widest">
+            <div className="flex items-center gap-1">
+              <Wifi className="w-3 h-3" /> Signal: Stable
+            </div>
+            <div className="flex items-center gap-1">
+              <Lock className="w-3 h-3" /> Encrypted: AES-256
+            </div>
           </div>
+
+          <div className="relative group">
+            <div className="absolute -inset-1 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-[2.5rem] blur opacity-20 group-hover:opacity-40 transition duration-1000" />
+            <div className="relative bg-[#0a0a0c]/80 border border-white/10 p-4 rounded-[2.2rem] backdrop-blur-3xl shadow-2xl overflow-hidden">
+              {/* Animated Border */}
+              <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-cyan-500 to-transparent animate-[shimmer_3s_infinite]" />
+              
+              <form onSubmit={handleLookup} className="flex flex-col md:flex-row gap-4">
+                <div className="relative flex-1 group/input">
+                  <div className="absolute left-6 top-1/2 -translate-y-1/2 flex items-center gap-4">
+                    <Terminal className="w-5 h-5 text-cyan-500/50 group-focus-within/input:text-cyan-400 transition-colors" />
+                    <div className="w-[1px] h-6 bg-white/10" />
+                  </div>
+                  <input 
+                    type="tel"
+                    placeholder="ENTER TARGET MSISDN..."
+                    value={number}
+                    onChange={(e) => setNumber(e.target.value)}
+                    className="w-full bg-transparent border-none focus:ring-0 py-6 pl-20 pr-8 text-2xl font-display font-bold placeholder:text-zinc-800 outline-none tracking-tight"
+                  />
+                </div>
+                <button 
+                  type="submit"
+                  disabled={loading}
+                  className="relative overflow-hidden bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-black px-12 py-6 rounded-[1.8rem] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-3 shadow-xl shadow-cyan-500/20 active:scale-95 group/btn"
+                >
+                  {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : <Zap className="w-6 h-6 fill-current" />}
+                  <span>{loading ? "SCANNING..." : "EXECUTE"}</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          {/* Console Output Simulation */}
+          <AnimatePresence>
+            {loading && (
+              <motion.div 
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="mt-8 bg-black/40 border border-white/5 rounded-2xl p-6 font-mono text-xs text-cyan-500/70 overflow-hidden"
+              >
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-zinc-700">[SYSTEM]</span>
+                    <span className="animate-pulse">{scanningSteps[scanningStep]}</span>
+                  </div>
+                  <div className="w-full bg-white/5 h-1 rounded-full overflow-hidden">
+                    <motion.div 
+                      initial={{ width: 0 }}
+                      animate={{ width: "100%" }}
+                      transition={{ duration: 4, ease: "linear" }}
+                      className="h-full bg-cyan-500"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 opacity-50">
+                    <div className="flex flex-col">
+                      <span className="text-[8px] uppercase">Latency</span>
+                      <span className="text-white">12ms</span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-[8px] uppercase">Nodes</span>
+                      <span className="text-white">1,204 Active</span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-[8px] uppercase">Protocol</span>
+                      <span className="text-white">X-HLR-9</span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-[8px] uppercase">Uptime</span>
+                      <span className="text-white">99.99%</span>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
 
-        {/* Loading State with Scanning Animation */}
+        {/* Error HUD */}
         <AnimatePresence>
-          {loading && (
+          {error && (
             <motion.div 
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="flex flex-col items-center justify-center py-12"
+              className="max-w-2xl mx-auto bg-red-500/5 border border-red-500/20 p-6 rounded-3xl mb-12 backdrop-blur-xl flex items-start gap-5"
             >
-              <div className="relative w-32 h-32 mb-8">
-                <div className="absolute inset-0 border-4 border-indigo-500/20 rounded-full" />
-                <motion.div 
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                  className="absolute inset-0 border-4 border-transparent border-t-indigo-500 rounded-full"
-                />
-                <div className="absolute inset-4 border-2 border-purple-500/20 rounded-full" />
-                <motion.div 
-                  animate={{ rotate: -360 }}
-                  transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
-                  className="absolute inset-4 border-2 border-transparent border-t-purple-500 rounded-full"
-                />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Activity className="w-8 h-8 text-indigo-500 animate-pulse" />
+              <div className="w-12 h-12 bg-red-500/10 rounded-2xl flex items-center justify-center flex-shrink-0">
+                <AlertCircle className="w-6 h-6 text-red-500" />
+              </div>
+              <div>
+                <h4 className="text-red-500 font-bold uppercase tracking-widest text-xs mb-2">System Exception Detected</h4>
+                <p className="text-zinc-400 text-sm leading-relaxed mb-4">{error}</p>
+                <div className="flex gap-3">
+                  <button 
+                    onClick={() => handleLookup()}
+                    className="text-[10px] font-black uppercase tracking-widest px-4 py-2 bg-red-500/10 hover:bg-red-500/20 rounded-lg transition-colors"
+                  >
+                    Retry Handshake
+                  </button>
+                  <button className="text-[10px] font-black uppercase tracking-widest px-4 py-2 bg-white/5 hover:bg-white/10 rounded-lg transition-colors">
+                    View Logs
+                  </button>
                 </div>
               </div>
-              <p className="text-indigo-400 font-mono text-sm tracking-widest uppercase animate-pulse">
-                {scanningSteps[scanningStep]}
-              </p>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Error Message */}
-        <AnimatePresence>
-          {error && (
-            <motion.div 
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="max-w-md mx-auto bg-red-500/5 border border-red-500/20 text-red-400 p-5 rounded-[2rem] mb-12 flex items-center gap-4 backdrop-blur-md"
-            >
-              <div className="w-10 h-10 bg-red-500/10 rounded-full flex items-center justify-center flex-shrink-0">
-                <AlertCircle className="w-5 h-5" />
-              </div>
-              <p className="font-medium">{error}</p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Results Section - Premium Cards */}
+        {/* Results - Cyber Deck Design */}
         <AnimatePresence mode="wait">
           {result && result.data && (
             <motion.div 
               variants={containerVariants}
               initial="hidden"
               animate="visible"
-              className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-20"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-24"
             >
-              {/* Identity Card */}
-              <motion.div variants={itemVariants} className="lg:col-span-2 group">
-                <div className="h-full bg-zinc-900/40 border border-zinc-800/50 p-10 rounded-[2.5rem] backdrop-blur-3xl relative overflow-hidden transition-all hover:border-indigo-500/30">
-                  <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 blur-[80px] rounded-full -mr-20 -mt-20" />
-                  
-                  <div className="relative flex flex-col md:flex-row items-start md:items-center gap-8 mb-12">
-                    <div className="w-24 h-24 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-[2rem] flex items-center justify-center shadow-2xl shadow-indigo-500/20">
-                      <User className="w-12 h-12 text-white" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-3 mb-2">
-                        <span className="px-3 py-1 bg-green-500/10 text-green-400 text-[10px] font-bold uppercase tracking-widest rounded-full border border-green-500/20">Verified Identity</span>
-                        <span className="text-zinc-600 text-xs font-mono">{result.data.number}</span>
-                      </div>
-                      <h2 className="text-4xl md:text-5xl font-black text-white tracking-tight">{result.data.name || "Private Identity"}</h2>
-                    </div>
+              {/* Main Identity Deck */}
+              <motion.div variants={itemVariants} className="lg:col-span-8">
+                <div className="relative h-full bg-[#0a0a0c] border border-white/10 rounded-[3rem] p-10 md:p-16 overflow-hidden group">
+                  {/* Decorative Elements */}
+                  <div className="absolute top-0 right-0 p-8">
+                    <Fingerprint className="w-20 h-20 text-cyan-500/5 rotate-12" />
                   </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-                    <div className="space-y-2">
-                      <p className="text-zinc-500 text-xs font-bold uppercase tracking-widest flex items-center gap-2">
-                        <MapPin className="w-3 h-3" /> Location
-                      </p>
-                      <p className="text-xl font-semibold text-zinc-200">{result.data.location || "Undisclosed"}</p>
+                  <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-500/0 via-cyan-500/20 to-cyan-500/0" />
+                  
+                  <div className="relative z-10">
+                    <div className="flex flex-col md:flex-row items-start md:items-end gap-8 mb-16">
+                      <div className="relative">
+                        <div className="absolute inset-0 bg-cyan-500 blur-2xl opacity-20 animate-pulse" />
+                        <div className="relative w-32 h-32 bg-zinc-900 border border-white/10 rounded-[2.5rem] flex items-center justify-center shadow-2xl">
+                          <User className="w-16 h-16 text-cyan-500" />
+                        </div>
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-4">
+                          <span className="px-3 py-1 bg-cyan-500/10 text-cyan-400 text-[9px] font-black uppercase tracking-[0.2em] rounded-full border border-cyan-500/20">
+                            Identity Confirmed
+                          </span>
+                          <span className="text-zinc-600 font-mono text-xs tracking-widest">{result.data.number}</span>
+                        </div>
+                        <h2 className="text-5xl md:text-7xl font-display font-black text-white tracking-tighter leading-none">
+                          {result.data.name || "UNIDENTIFIED"}
+                        </h2>
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                      <p className="text-zinc-500 text-xs font-bold uppercase tracking-widest flex items-center gap-2">
-                        <Globe className="w-3 h-3" /> Carrier Network
-                      </p>
-                      <p className="text-xl font-semibold text-zinc-200">{result.data.operator || "Unknown Carrier"}</p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-3 text-zinc-500 text-[10px] font-black uppercase tracking-widest">
+                          <MapPin className="w-4 h-4 text-cyan-500" /> Geo-Location
+                        </div>
+                        <p className="text-3xl font-display font-bold text-zinc-200">{result.data.location || "UNKNOWN REGION"}</p>
+                        <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                          <div className="w-2/3 h-full bg-cyan-500/20" />
+                        </div>
+                      </div>
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-3 text-zinc-500 text-[10px] font-black uppercase tracking-widest">
+                          <Globe className="w-4 h-4 text-cyan-500" /> Network Node
+                        </div>
+                        <p className="text-3xl font-display font-bold text-zinc-200">{result.data.operator || "UNKNOWN CARRIER"}</p>
+                        <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                          <div className="w-1/2 h-full bg-cyan-500/20" />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </motion.div>
 
-              {/* Technical Specs Card */}
-              <motion.div variants={itemVariants}>
-                <div className="h-full bg-zinc-900/40 border border-zinc-800/50 p-10 rounded-[2.5rem] backdrop-blur-3xl flex flex-col justify-between transition-all hover:border-purple-500/30">
-                  <div>
-                    <div className="flex items-center gap-3 mb-8">
-                      <Database className="w-5 h-5 text-purple-500" />
-                      <h3 className="text-zinc-200 font-bold tracking-tight">Technical Profile</h3>
+              {/* Side Stats Deck */}
+              <motion.div variants={itemVariants} className="lg:col-span-4 flex flex-col gap-8">
+                <div className="flex-1 bg-[#0a0a0c] border border-white/10 rounded-[3rem] p-10 backdrop-blur-3xl relative overflow-hidden">
+                  <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_top_right,rgba(6,182,212,0.05),transparent_70%)]" />
+                  
+                  <div className="relative">
+                    <div className="flex items-center justify-between mb-10">
+                      <h3 className="text-zinc-200 font-display font-black uppercase tracking-widest text-sm">Metadata</h3>
+                      <BarChart3 className="w-5 h-5 text-cyan-500" />
                     </div>
                     
-                    <div className="space-y-5">
-                      <div className="flex justify-between items-center py-3 border-b border-zinc-800/50">
-                        <span className="text-zinc-500 text-sm">SIM Protocol</span>
-                        <span className="text-zinc-200 font-mono text-sm">{result.data.sim_type || "GSM-LTE"}</span>
-                      </div>
-                      <div className="flex justify-between items-center py-3 border-b border-zinc-800/50">
-                        <span className="text-zinc-500 text-sm">Signal Status</span>
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                          <span className="text-green-400 text-sm font-bold uppercase">Active</span>
+                    <div className="space-y-6">
+                      {[
+                        { label: "SIM Protocol", value: result.data.sim_type || "GSM-X", icon: <Smartphone className="w-4 h-4" /> },
+                        { label: "Data Source", value: "HLR-GLOBAL", icon: <Database className="w-4 h-4" /> },
+                        { label: "Security Level", value: "LEVEL-4", icon: <ShieldCheck className="w-4 h-4" /> },
+                        { label: "Handshake", value: "SUCCESS", icon: <CheckCircle2 className="w-4 h-4 text-green-500" /> }
+                      ].map((stat, i) => (
+                        <div key={i} className="flex items-center justify-between group/stat">
+                          <div className="flex items-center gap-3">
+                            <div className="text-zinc-600 group-hover/stat:text-cyan-500 transition-colors">{stat.icon}</div>
+                            <span className="text-zinc-500 text-[10px] font-bold uppercase tracking-widest">{stat.label}</span>
+                          </div>
+                          <span className="text-zinc-200 font-mono text-xs font-bold">{stat.value}</span>
                         </div>
-                      </div>
-                      <div className="flex justify-between items-center py-3">
-                        <span className="text-zinc-500 text-sm">Data Integrity</span>
-                        <span className="text-zinc-200 text-sm font-bold">99.8%</span>
-                      </div>
+                      ))}
                     </div>
                   </div>
+                </div>
 
-                  <div className="mt-10 p-5 bg-zinc-950/50 rounded-2xl border border-zinc-800/50">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Fingerprint className="w-4 h-4 text-indigo-500" />
-                      <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Digital Signature</span>
+                <div className="bg-cyan-500 p-10 rounded-[3rem] group cursor-pointer overflow-hidden relative">
+                  <div className="absolute inset-0 bg-white/0 group-hover:bg-white/10 transition-colors" />
+                  <div className="absolute top-[-20%] right-[-10%] w-32 h-32 bg-white/20 blur-3xl rounded-full" />
+                  <div className="relative flex items-center justify-between">
+                    <div>
+                      <p className="text-black/60 text-[10px] font-black uppercase tracking-widest mb-2">Action Required</p>
+                      <h4 className="text-black text-2xl font-display font-black tracking-tighter">DOWNLOAD DOSSIER</h4>
                     </div>
-                    <p className="text-[10px] text-zinc-600 font-mono break-all leading-relaxed">
-                      LKN-SEC-{Math.random().toString(36).substring(7).toUpperCase()}-2026-V2
-                    </p>
+                    <Download className="w-8 h-8 text-black group-hover:translate-y-1 transition-transform" />
                   </div>
                 </div>
               </motion.div>
@@ -352,134 +505,149 @@ export default function App() {
           )}
         </AnimatePresence>
 
-        {/* History Section - Horizontal Scroll */}
+        {/* Intelligence Feed (History) */}
         {history.length > 0 && (
-          <motion.div 
+          <motion.section 
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            className="mb-20"
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="mb-32"
           >
-            <div className="flex items-center justify-between mb-8">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-zinc-900 border border-zinc-800 rounded-xl flex items-center justify-center">
-                  <History className="w-5 h-5 text-zinc-500" />
+            <div className="flex items-center justify-between mb-12">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center">
+                  <Layers className="w-6 h-6 text-cyan-500" />
                 </div>
-                <h2 className="text-2xl font-black tracking-tight">Recent Activity</h2>
+                <div>
+                  <h2 className="text-3xl font-display font-black tracking-tighter">INTELLIGENCE FEED</h2>
+                  <p className="text-zinc-500 text-[10px] font-bold uppercase tracking-[0.2em]">Recent System Activity</p>
+                </div>
               </div>
               <button 
                 onClick={clearHistory}
-                className="group flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-500 hover:text-red-400 hover:border-red-500/20 transition-all text-sm font-bold"
+                className="group flex items-center gap-2 px-6 py-3 rounded-full bg-white/5 border border-white/10 text-zinc-500 hover:text-red-500 hover:border-red-500/20 transition-all text-[10px] font-black uppercase tracking-widest"
               >
                 <Trash2 className="w-4 h-4 group-hover:rotate-12 transition-transform" />
-                Clear Logs
+                Wipe Logs
               </button>
             </div>
             
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {history.map((item, idx) => (
                 <motion.button 
                   key={item.timestamp}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.1 * idx }}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.05 * idx }}
                   onClick={() => {
                     setNumber(item.number);
                     handleLookup(undefined, item.number);
                   }}
-                  className="group relative bg-zinc-900/30 border border-zinc-800/50 p-6 rounded-[1.8rem] hover:bg-zinc-800/40 transition-all text-left overflow-hidden"
+                  className="group relative bg-white/5 border border-white/10 p-8 rounded-[2.5rem] hover:bg-white/10 transition-all text-left overflow-hidden"
                 >
-                  <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <ArrowRight className="w-5 h-5 text-indigo-500" />
+                  <div className="absolute top-0 right-0 p-6 opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-0 translate-x-4">
+                    <ChevronRight className="w-5 h-5 text-cyan-500" />
                   </div>
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-zinc-800 rounded-2xl flex items-center justify-center group-hover:bg-indigo-500/10 transition-colors">
-                      <Smartphone className="w-6 h-6 text-zinc-600 group-hover:text-indigo-400" />
+                  <div className="flex flex-col gap-4">
+                    <div className="w-12 h-12 bg-black/40 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <Smartphone className="w-6 h-6 text-zinc-600 group-hover:text-cyan-400" />
                     </div>
                     <div>
-                      <p className="font-bold text-white group-hover:text-indigo-400 transition-colors truncate max-w-[150px]">{item.name}</p>
-                      <p className="text-sm text-zinc-500 font-mono">{item.number}</p>
+                      <p className="font-display font-black text-white text-lg group-hover:text-cyan-400 transition-colors truncate">{item.name}</p>
+                      <p className="text-xs text-zinc-500 font-mono tracking-widest">{item.number}</p>
                     </div>
                   </div>
                 </motion.button>
               ))}
             </div>
-          </motion.div>
+          </motion.section>
         )}
 
-        {/* Features Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-24">
+        {/* System Stats Footer Section */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-32 border-y border-white/5 py-20">
           {[
-            { icon: <Zap className="text-yellow-500" />, title: "Instant Access", desc: "Get results in milliseconds with our high-speed API infrastructure." },
-            { icon: <ShieldCheck className="text-green-500" />, title: "Secure & Private", desc: "Your searches are encrypted and never shared with third parties." },
-            { icon: <CheckCircle2 className="text-blue-500" />, title: "99% Accuracy", desc: "Data sourced directly from global carrier databases for precision." }
-          ].map((feature, i) => (
-            <motion.div 
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="p-8 bg-zinc-900/20 border border-zinc-800/30 rounded-[2rem] hover:bg-zinc-900/40 transition-colors"
-            >
-              <div className="w-12 h-12 bg-zinc-900 border border-zinc-800 rounded-2xl flex items-center justify-center mb-6 shadow-inner">
-                {feature.icon}
-              </div>
-              <h3 className="text-lg font-bold mb-3">{feature.title}</h3>
-              <p className="text-zinc-500 text-sm leading-relaxed">{feature.desc}</p>
-            </motion.div>
+            { label: "Global Nodes", value: "12,402", desc: "Distributed carrier access points" },
+            { label: "Data Accuracy", value: "99.98%", desc: "Verified via multi-HLR handshake" },
+            { label: "Total Queries", value: "1.2M+", desc: "Processed in the last 24 hours" }
+          ].map((stat, i) => (
+            <div key={i} className="text-center md:text-left">
+              <h5 className="text-cyan-500 font-display font-black text-4xl mb-2 tracking-tighter">{stat.value}</h5>
+              <p className="text-white font-bold text-xs uppercase tracking-widest mb-2">{stat.label}</p>
+              <p className="text-zinc-600 text-xs leading-relaxed">{stat.desc}</p>
+            </div>
           ))}
         </div>
 
         {/* Footer - High Quality Branding */}
-        <footer className="relative mt-20 pt-16 border-t border-zinc-900">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-6 py-2 bg-[#050506] border border-zinc-900 rounded-full text-[10px] font-black uppercase tracking-[0.3em] text-zinc-700">
-            End of Transmission
+        <footer className="relative pt-20">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 px-8 py-3 bg-[#020203] border border-white/10 rounded-full text-[10px] font-black uppercase tracking-[0.5em] text-zinc-700">
+            SECURE TERMINAL
           </div>
           
           <div className="flex flex-col items-center">
-            <div className="flex gap-8 mb-12">
+            <div className="flex gap-12 mb-16">
               {[Github, Facebook, Twitter].map((Icon, i) => (
-                <a key={i} href="#" className="text-zinc-600 hover:text-indigo-500 transition-all hover:scale-110">
-                  <Icon className="w-6 h-6" />
+                <a key={i} href="#" className="text-zinc-700 hover:text-cyan-500 transition-all hover:scale-125">
+                  <Icon className="w-7 h-7" />
                 </a>
               ))}
             </div>
             
-            <div className="text-center space-y-6">
-              <p className="text-zinc-600 text-[10px] font-bold tracking-[0.3em] uppercase opacity-50">© 2026 LookupNow Engine • Global Security Protocol</p>
-              
-              <div className="flex flex-col items-center gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="h-[1px] w-12 bg-zinc-900" />
-                  <span className="text-zinc-700 text-[9px] font-black uppercase tracking-[0.5em]">System Architect</span>
-                  <div className="h-[1px] w-12 bg-zinc-900" />
+            <div className="text-center space-y-10 w-full">
+              <div className="flex flex-col items-center gap-6">
+                <div className="flex items-center gap-4 w-full max-w-md">
+                  <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-white/10" />
+                  <span className="text-zinc-800 text-[9px] font-black uppercase tracking-[0.8em]">Core Developer</span>
+                  <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-white/10" />
                 </div>
                 
                 <motion.div 
-                  whileHover={{ scale: 1.02, y: -2 }}
+                  whileHover={{ scale: 1.02 }}
                   className="relative group cursor-pointer"
                 >
-                  <div className="absolute -inset-4 bg-indigo-500/10 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-all duration-700" />
-                  <div className="relative px-10 py-5 bg-black/40 border border-zinc-800/50 rounded-2xl backdrop-blur-md overflow-hidden group-hover:border-indigo-500/50 transition-colors duration-500">
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-indigo-500/5 to-transparent -translate-x-full group-hover:animate-[shimmer_2s_infinite]" />
-                    <span className="relative flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-zinc-500 uppercase">
-                      Developed By 
-                      <span className="text-lg md:text-xl font-black text-white tracking-tighter group-hover:text-indigo-400 transition-colors duration-500">
+                  <div className="absolute -inset-8 bg-cyan-500/10 blur-3xl rounded-full opacity-0 group-hover:opacity-100 transition-all duration-1000" />
+                  <div className="relative px-16 py-8 bg-white/[0.02] border border-white/5 rounded-[2.5rem] backdrop-blur-3xl overflow-hidden group-hover:border-cyan-500/30 transition-all duration-500">
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-cyan-500/5 to-transparent -translate-x-full group-hover:animate-[shimmer_3s_infinite]" />
+                    
+                    <div className="flex flex-col items-center gap-2">
+                      <span className="text-[10px] font-black tracking-[0.4em] text-zinc-600 uppercase group-hover:text-cyan-500/50 transition-colors">
+                        Architected By
+                      </span>
+                      <span className="text-3xl md:text-5xl font-display font-black text-white tracking-tighter group-hover:text-cyan-400 transition-all duration-500">
                         SAKIB HOSSAIN
                       </span>
-                    </span>
+                    </div>
                   </div>
                 </motion.div>
               </div>
+              
+              <p className="text-zinc-800 text-[9px] font-black tracking-[0.4em] uppercase">
+                © 2026 LOOKUPNOW INTEL • ALL RIGHTS RESERVED
+              </p>
             </div>
           </div>
         </footer>
-      </div>
+      </main>
 
       <style>{`
         @keyframes shimmer {
+          0% { transform: translateX(-100%); }
           100% { transform: translateX(100%); }
+        }
+        
+        ::-webkit-scrollbar {
+          width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+          background: #020203;
+        }
+        ::-webkit-scrollbar-thumb {
+          background: #1a1a1c;
+          border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+          background: #2a2a2c;
         }
       `}</style>
     </div>
